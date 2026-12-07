@@ -94,70 +94,6 @@ function makeAdminCarouselCard(item) {
     return card;
 }
 
-function makeAdminServiceRow(service) {
-    const row = document.createElement('article');
-    row.className = 'portal-admin-service-row';
-
-    const details = document.createElement('div');
-    const title = document.createElement('h3');
-    title.textContent = `${service.icon} ${service.title}`;
-    const description = document.createElement('p');
-    description.textContent = service.description;
-    details.append(title, description);
-
-    const controls = document.createElement('div');
-    controls.className = 'portal-admin-service-controls';
-
-    const hrefInput = document.createElement('input');
-    hrefInput.type = 'text';
-    hrefInput.maxLength = 255;
-    hrefInput.value = service.href;
-    hrefInput.setAttribute('aria-label', `Link de destino de ${service.title}`);
-
-    const saveHref = document.createElement('button');
-    saveHref.type = 'button';
-    saveHref.className = 'portal-admin-button';
-    saveHref.textContent = 'Salvar link';
-    saveHref.addEventListener('click', async () => {
-        saveHref.disabled = true;
-        try {
-            await portalAdminRequest(`admin/portal/services/${encodeURIComponent(service.slug)}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ is_public: service.is_public, href: hrefInput.value }),
-            });
-            await loadPortalAdminContent();
-            showPortalAdminMessage('Link atualizado com sucesso.');
-        } catch (error) {
-            saveHref.disabled = false;
-            showPortalAdminMessage(error.message, 'error');
-        }
-    });
-
-    const visibilityButton = document.createElement('button');
-    visibilityButton.type = 'button';
-    visibilityButton.className = service.is_public ? 'portal-admin-button portal-admin-button-danger' : 'portal-admin-button';
-    visibilityButton.textContent = service.is_public ? 'Ocultar botão' : 'Exibir botão';
-    visibilityButton.setAttribute('aria-pressed', String(service.is_public));
-    visibilityButton.addEventListener('click', async () => {
-        visibilityButton.disabled = true;
-        try {
-            await portalAdminRequest(`admin/portal/services/${encodeURIComponent(service.slug)}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ is_public: !service.is_public }),
-            });
-            await loadPortalAdminContent();
-            showPortalAdminMessage('Visibilidade do botão atualizada.');
-        } catch (error) {
-            visibilityButton.disabled = false;
-            showPortalAdminMessage(error.message, 'error');
-        }
-    });
-
-    controls.append(hrefInput, saveHref, visibilityButton);
-    row.append(details, controls);
-    return row;
-}
-
 async function loadPortalAdminContent() {
     const content = await portalAdminRequest('admin/portal');
     applyPortalAdminSettings(content.settings);
@@ -170,9 +106,6 @@ async function loadPortalAdminContent() {
     });
     document.getElementById('portal-admin-carousel').replaceChildren(
         ...content.carousel.map(makeAdminCarouselCard)
-    );
-    document.getElementById('portal-admin-services').replaceChildren(
-        ...content.services.map(makeAdminServiceRow)
     );
 }
 
@@ -237,24 +170,6 @@ window.addEventListener('DOMContentLoaded', async () => {
             form.reset();
             await loadPortalAdminContent();
             showPortalAdminMessage('Imagem adicionada ao carrossel.');
-        } catch (error) {
-            showPortalAdminMessage(error.message, 'error');
-        }
-    });
-
-    document.getElementById('create-service-form').addEventListener('submit', async event => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const data = Object.fromEntries(new FormData(form));
-        try {
-            await portalAdminRequest('portal/services', {
-                method: 'POST',
-                body: JSON.stringify(data),
-            });
-            form.reset();
-            form.elements.namedItem('icon').value = '🔗';
-            await loadPortalAdminContent();
-            showPortalAdminMessage('Serviço criado e publicado nas páginas Início e Serviços.');
         } catch (error) {
             showPortalAdminMessage(error.message, 'error');
         }

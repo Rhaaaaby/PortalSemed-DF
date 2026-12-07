@@ -167,6 +167,8 @@ function renderPortalNavigation(links) {
     if (headerContainer && logoutItem) headerContainer.appendChild(logoutItem);
 }
 
+window.renderPortalNavigation = renderPortalNavigation;
+
 async function updateAccountNavigation() {
     try {
         const response = await fetch(`${window.location.origin}/api/auth/me`, {

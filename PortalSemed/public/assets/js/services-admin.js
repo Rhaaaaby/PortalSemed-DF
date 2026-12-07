@@ -1,6 +1,7 @@
 const SERVICES_ADMIN_API = `${window.location.origin}/api`;
 let servicesAdminCsrfToken = '';
 let servicesAdminNavigation = [];
+let servicesAdminNavigationSaving = false;
 
 function showServicesAdminMessage(message, type = 'success') {
     window.portalNotify(message, type);
@@ -166,14 +167,43 @@ function renderNavigationLinks() {
         remove.type = 'button';
         remove.className = 'portal-admin-button portal-admin-button-danger';
         remove.textContent = 'Remover';
-        remove.addEventListener('click', () => {
+        remove.addEventListener('click', async () => {
+            const previousLinks = servicesAdminNavigation.map(item => ({ ...item }));
             servicesAdminNavigation.splice(index, 1);
             renderNavigationLinks();
+            await persistNavigationLinks(previousLinks, 'Link removido.');
         });
 
         row.append(fields, remove);
         return row;
     }));
+}
+
+async function persistNavigationLinks(previousLinks, successMessage) {
+    if (servicesAdminNavigationSaving) return false;
+
+    servicesAdminNavigationSaving = true;
+    const section = document.getElementById('navigation-admin-section');
+    section.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    try {
+        await servicesAdminRequest('admin/portal/navigation', {
+            method: 'PUT',
+            body: JSON.stringify({ links: servicesAdminNavigation }),
+        });
+        window.renderPortalNavigation?.(servicesAdminNavigation);
+        showServicesAdminMessage(successMessage);
+        return true;
+    } catch (error) {
+        if (previousLinks) {
+            servicesAdminNavigation = previousLinks;
+            renderNavigationLinks();
+        }
+        showServicesAdminMessage(error.message, 'error');
+        return false;
+    } finally {
+        servicesAdminNavigationSaving = false;
+        section.querySelectorAll('button').forEach(button => { button.disabled = false; });
+    }
 }
 
 async function loadManageableNavigation(canManageNavigation) {
@@ -213,10 +243,9 @@ window.addEventListener('DOMContentLoaded', async () => {
         const canManageServices = isAdmin || featureAccess.permissions.services_manage;
         const canManageNavigation = isAdmin || featureAccess.permissions.navigation_manage;
         if (canManageServices) {
+            document.getElementById('services-admin-create-section').hidden = false;
+            document.getElementById('services-admin-list-section').hidden = false;
             await loadManageableServices();
-        } else {
-            document.getElementById('services-admin-create-section').hidden = true;
-            document.getElementById('services-admin-list-section').hidden = true;
         }
         await loadManageableNavigation(canManageNavigation);
         if (!canManageServices && !canManageNavigation) {
@@ -244,28 +273,17 @@ window.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    document.getElementById('navigation-admin-form').addEventListener('submit', event => {
+    document.getElementById('navigation-admin-form').addEventListener('submit', async event => {
         event.preventDefault();
         const form = event.currentTarget;
+        const previousLinks = servicesAdminNavigation.map(item => ({ ...item }));
         servicesAdminNavigation.push(Object.fromEntries(new FormData(form)));
-        form.reset();
         renderNavigationLinks();
+        const saved = await persistNavigationLinks(previousLinks, 'Link adicionado.');
+        if (saved) form.reset();
     });
 
     document.getElementById('navigation-admin-save').addEventListener('click', async event => {
-        const saveButton = event.currentTarget;
-        saveButton.disabled = true;
-        try {
-            await servicesAdminRequest('admin/portal/navigation', {
-                method: 'PUT',
-                body: JSON.stringify({ links: servicesAdminNavigation }),
-            });
-            await loadManageableNavigation(true);
-            showServicesAdminMessage('Links do cabeçalho e rodapé salvos.');
-        } catch (error) {
-            showServicesAdminMessage(error.message, 'error');
-        } finally {
-            saveButton.disabled = false;
-        }
+        await persistNavigationLinks(null, 'Links do cabeçalho e rodapé salvos.');
     });
 });

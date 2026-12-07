@@ -93,7 +93,8 @@ if (preg_match('#^/assets/pages/(perfil-admin|personalizacao|conteudo-institucio
     if (!in_array($user['role'], $privatePageRoles[$privateAlias[1]], true) ||
         ($privateAlias[1] === 'personalizacao' && !\App\Security\Auth::canManageAnyPortalFeature($user)) ||
         ($privateAlias[1] === 'gerenciar-servicos' &&
-            !\App\Security\Auth::canManageFeature($user, 'services_manage')) ||
+        !\App\Security\Auth::canManageFeature($user, 'services_manage') &&
+        !\App\Security\Auth::canManageFeature($user, 'navigation_manage')) ||
         ($privateAlias[1] === 'conteudo-institucional' &&
             !\App\Security\Auth::canManageFeature($user, 'faq_manage') &&
             !\App\Security\Auth::canManageFeature($user, 'about_manage') &&
@@ -211,7 +212,8 @@ if (preg_match('#^/([^/]+\.html)$#', $request, $matches)) {
         if (!in_array($user['role'], $allowedRoles, true) ||
             !$hasContentPermission || !$hasInstitutionalPermission ||
             ($matches[1] === 'gerenciar-servicos.html' &&
-                !\App\Security\Auth::canManageFeature($user, 'services_manage'))) {
+                !\App\Security\Auth::canManageFeature($user, 'services_manage') &&
+                !\App\Security\Auth::canManageFeature($user, 'navigation_manage'))) {
             header('Location: ' . ($user['role'] === 'admin' ? '/perfil-admin.html' : '/perfil-funcionario.html'));
             exit;
         }
@@ -257,7 +259,8 @@ if (preg_match('#^/(css|js|img|images|components|assets|resources)/(.*)$#', $req
             if (!in_array($user['role'], $privatePageRoles[$pageMatch[1]], true) ||
                 ($pageMatch[1] === 'personalizacao' && !\App\Security\Auth::canManageAnyPortalFeature($user)) ||
                 ($pageMatch[1] === 'gerenciar-servicos' &&
-                    !\App\Security\Auth::canManageFeature($user, 'services_manage')) ||
+                    !\App\Security\Auth::canManageFeature($user, 'services_manage') &&
+                    !\App\Security\Auth::canManageFeature($user, 'navigation_manage')) ||
                 ($pageMatch[1] === 'conteudo-institucional' &&
                     !\App\Security\Auth::canManageFeature($user, 'faq_manage') &&
                     !\App\Security\Auth::canManageFeature($user, 'about_manage') &&
