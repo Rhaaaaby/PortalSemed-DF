@@ -15,8 +15,8 @@
         <div class="portal-admin-heading">
             <div>
                 <p class="portal-admin-eyebrow">Conteúdo institucional</p>
-                <h1>FAQ, Sobre e navegação</h1>
-                <p>Atualize as informações públicas do portal e seus links.</p>
+                <h1>FAQ e Sobre</h1>
+                    <p>Atualize as informações institucionais públicas do portal.</p>
             </div>
             <a id="institutional-back" class="portal-admin-back" href="/perfil-admin.html">Voltar ao painel</a>
         </div>
@@ -48,19 +48,6 @@
                 <button class="portal-admin-button" type="submit">Adicionar foto</button>
             </form>
             <div id="about-image-list" class="portal-admin-carousel-grid"></div>
-        </section>
-        <section class="portal-admin-section" data-permission="navigation_manage">
-            <div class="portal-admin-section-heading">
-                <div><h2>Links do cabeçalho e rodapé</h2><p>Edite, adicione ou remova links internos e endereços HTTPS.</p></div>
-            </div>
-            <div id="navigation-links-list" class="portal-admin-services"></div>
-            <form id="navigation-add-form" class="portal-user-form">
-                <label>Local<select name="location"><option value="header">Cabeçalho</option><option value="footer">Rodapé</option></select></label>
-                <label>Nome do link<input name="label" maxlength="80" required></label>
-                <label>Endereço<input name="href" maxlength="255" placeholder="/faq.html ou https://..." required></label>
-                <button class="portal-admin-button" type="submit">Adicionar link</button>
-            </form>
-            <button id="navigation-save" class="portal-admin-button" type="button">Salvar links</button>
         </section>
         <div id="institutional-message" class="message" role="status" aria-live="polite"></div>
     </main>

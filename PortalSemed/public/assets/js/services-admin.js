@@ -1,5 +1,6 @@
 const SERVICES_ADMIN_API = `${window.location.origin}/api`;
 let servicesAdminCsrfToken = '';
+let servicesAdminNavigation = [];
 
 function showServicesAdminMessage(message, type = 'success') {
     window.portalNotify(message, type);
@@ -127,6 +128,71 @@ async function loadManageableServices() {
     );
 }
 
+function renderNavigationLinks() {
+    const list = document.getElementById('navigation-admin-list');
+    list.replaceChildren(...servicesAdminNavigation.map((link, index) => {
+        const row = document.createElement('article');
+        row.className = 'portal-admin-service-row';
+
+        const fields = document.createElement('div');
+        fields.className = 'institutional-editor-fields';
+
+        const location = document.createElement('select');
+        location.setAttribute('aria-label', 'Local do link');
+        for (const [value, label] of [['header', 'Cabeçalho'], ['footer', 'Rodapé']]) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label;
+            location.appendChild(option);
+        }
+        location.value = link.location;
+        location.addEventListener('change', () => { link.location = location.value; });
+
+        const label = document.createElement('input');
+        label.value = link.label;
+        label.maxLength = 80;
+        label.setAttribute('aria-label', 'Nome do link');
+        label.addEventListener('input', () => { link.label = label.value; });
+
+        const href = document.createElement('input');
+        href.value = link.href;
+        href.maxLength = 255;
+        href.setAttribute('aria-label', 'Endereço do link');
+        href.addEventListener('input', () => { link.href = href.value; });
+
+        fields.append(location, label, href);
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'portal-admin-button portal-admin-button-danger';
+        remove.textContent = 'Remover';
+        remove.addEventListener('click', () => {
+            servicesAdminNavigation.splice(index, 1);
+            renderNavigationLinks();
+        });
+
+        row.append(fields, remove);
+        return row;
+    }));
+}
+
+async function loadManageableNavigation(canManageNavigation) {
+    const section = document.getElementById('navigation-admin-section');
+    if (!canManageNavigation) {
+        section.hidden = true;
+        return;
+    }
+
+    section.hidden = false;
+    const content = await servicesAdminRequest('portal');
+    servicesAdminNavigation = content.navigation.map(link => ({
+        location: link.location,
+        label: link.label,
+        href: link.href,
+    }));
+    renderNavigationLinks();
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
     try {
         const sessionResponse = await fetch(`${SERVICES_ADMIN_API}/auth/me`, {
@@ -142,7 +208,20 @@ window.addEventListener('DOMContentLoaded', async () => {
         servicesAdminCsrfToken = session.csrf_token;
         document.getElementById('services-admin-back').href =
             session.user.role === 'admin' ? '/perfil-admin.html' : '/perfil-funcionario.html';
-        await loadManageableServices();
+        const featureAccess = await servicesAdminRequest('portal/permissions');
+        const isAdmin = session.user.role === 'admin';
+        const canManageServices = isAdmin || featureAccess.permissions.services_manage;
+        const canManageNavigation = isAdmin || featureAccess.permissions.navigation_manage;
+        if (canManageServices) {
+            await loadManageableServices();
+        } else {
+            document.getElementById('services-admin-create-section').hidden = true;
+            document.getElementById('services-admin-list-section').hidden = true;
+        }
+        await loadManageableNavigation(canManageNavigation);
+        if (!canManageServices && !canManageNavigation) {
+            showServicesAdminMessage('Seu perfil não tem permissão para gerenciar serviços ou links.', 'error');
+        }
     } catch (error) {
         showServicesAdminMessage(error.message, 'error');
     }
@@ -162,6 +241,31 @@ window.addEventListener('DOMContentLoaded', async () => {
             showServicesAdminMessage('Serviço criado e publicado nas páginas Início e Serviços.');
         } catch (error) {
             showServicesAdminMessage(error.message, 'error');
+        }
+    });
+
+    document.getElementById('navigation-admin-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        servicesAdminNavigation.push(Object.fromEntries(new FormData(form)));
+        form.reset();
+        renderNavigationLinks();
+    });
+
+    document.getElementById('navigation-admin-save').addEventListener('click', async event => {
+        const saveButton = event.currentTarget;
+        saveButton.disabled = true;
+        try {
+            await servicesAdminRequest('admin/portal/navigation', {
+                method: 'PUT',
+                body: JSON.stringify({ links: servicesAdminNavigation }),
+            });
+            await loadManageableNavigation(true);
+            showServicesAdminMessage('Links do cabeçalho e rodapé salvos.');
+        } catch (error) {
+            showServicesAdminMessage(error.message, 'error');
+        } finally {
+            saveButton.disabled = false;
         }
     });
 });

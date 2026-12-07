@@ -77,6 +77,7 @@ class NoticiaController
             exit;
         }
 
+        $maisNoticias = $this->model->recentExcluding($id);
         require __DIR__ . '/../Views/noticias/view.php';
     }
 

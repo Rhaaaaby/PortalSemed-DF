@@ -69,30 +69,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         includeComponent('footer', '/components/footer.html'),
     ]);
 
-    initializePortalClock();
     await Promise.all([loadPortalAppearance(), updateAccountNavigation()]);
 });
-
-function initializePortalClock() {
-    const clock = document.getElementById('portal-clock');
-    if (!clock) return;
-
-    const formatter = new Intl.DateTimeFormat('pt-BR', {
-        timeZone: 'America/Araguaina',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hourCycle: 'h23',
-    });
-    const update = () => {
-        const now = new Date();
-        clock.dateTime = now.toISOString();
-        clock.textContent = formatter.format(now);
-    };
-
-    update();
-    window.setInterval(update, 1000);
-}
 
 async function loadPortalAppearance() {
     try {

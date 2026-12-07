@@ -39,6 +39,34 @@ class Noticia
         );
     }
 
+    public function recentExcluding(int $id, int $limit = 6): array
+    {
+        $limit = max(1, min($limit, 12));
+        $stmt = $this->pdo->prepare(
+            "SELECT
+                id,
+                title,
+                content,
+                author_id,
+                created_at,
+                updated_at,
+                categoria,
+                imagem
+            FROM posts
+            WHERE id <> :id
+            ORDER BY created_at DESC
+            LIMIT :limit"
+        );
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return array_map(
+            fn(array $noticia): array => $this->withPublicImageUrl($noticia),
+            $stmt->fetchAll()
+        );
+    }
+
     // BUSCAR UMA NOTÍCIA PELO ID
     public function find(int $id): ?array
     {
@@ -81,7 +109,7 @@ class Noticia
                 :title,
                 :content,
                 :author_id,
-                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP AT TIME ZONE 'UTC',
                 :categoria,
                 :imagem
             )"
@@ -107,7 +135,7 @@ class Noticia
                 author_id = :author_id,
                 categoria = :categoria,
                 imagem = :imagem,
-                updated_at = CURRENT_TIMESTAMP
+                updated_at = CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
             WHERE id = :id"
         );
 

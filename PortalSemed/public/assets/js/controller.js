@@ -1,3 +1,23 @@
+function formatNewsPublication(value) {
+    if (typeof value !== 'string' || value === '') return null;
+
+    const normalized = value.replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1');
+    const isoValue = /(?:Z|[+-]\d{2}:\d{2})$/i.test(normalized)
+        ? normalized
+        : `${normalized}Z`;
+    const publishedAt = new Date(isoValue);
+    if (Number.isNaN(publishedAt.getTime())) return null;
+
+    return {
+        dateTime: publishedAt.toISOString(),
+        label: new Intl.DateTimeFormat('pt-BR', {
+            dateStyle: 'short',
+            timeStyle: 'short',
+            timeZone: 'America/Araguaina',
+        }).format(publishedAt),
+    };
+}
+
 async function renderNoticias() {
     const container = document.getElementById('container-noticias');
     if (!container) return;
@@ -31,6 +51,14 @@ async function renderNoticias() {
             const summary = document.createElement('p');
             summary.textContent = noticia.resumo;
             content.append(title, summary);
+            const publication = formatNewsPublication(noticia.publicadoEm);
+            if (publication) {
+                const publishedAt = document.createElement('time');
+                publishedAt.className = 'news-published-at';
+                publishedAt.dateTime = publication.dateTime;
+                publishedAt.textContent = `Publicado em ${publication.label}`;
+                content.appendChild(publishedAt);
+            }
             card.append(imageContainer, content);
             link.appendChild(card);
             return link;

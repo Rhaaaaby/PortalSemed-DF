@@ -1,3 +1,13 @@
+<?php
+$utcTimezone = new \DateTimeZone('UTC');
+$localTimezone = new \DateTimeZone('America/Araguaina');
+$publishedAt = isset($noticia['created_at'])
+    ? (new \DateTimeImmutable((string) $noticia['created_at'], $utcTimezone))->setTimezone($localTimezone)
+    : null;
+$updatedAt = !empty($noticia['updated_at'])
+    ? (new \DateTimeImmutable((string) $noticia['updated_at'], $utcTimezone))->setTimezone($localTimezone)
+    : null;
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -29,17 +39,18 @@
                         ?>
                     </strong>
                 </span>
-
-                <?php if (isset($noticia['created_at'])): ?>
-
-                    <span style="margin-left: 20px;">
-                        Publicado em: 
-                        <strong>
-                            <?php 
-                                echo date('d/m/Y H:i', 
-                                strtotime($noticia['created_at'])); 
-                            ?>
-                        </strong>
+                <?php if ($publishedAt): ?>
+                    <span>Publicado em:
+                        <time datetime="<?php echo htmlspecialchars($publishedAt->format(DATE_ATOM), ENT_QUOTES, 'UTF-8'); ?>">
+                            <strong><?php echo htmlspecialchars($publishedAt->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8'); ?></strong>
+                        </time>
+                    </span>
+                <?php endif; ?>
+                <?php if ($updatedAt): ?>
+                    <span>Editada em:
+                        <time datetime="<?php echo htmlspecialchars($updatedAt->format(DATE_ATOM), ENT_QUOTES, 'UTF-8'); ?>">
+                            <strong><?php echo htmlspecialchars($updatedAt->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8'); ?></strong>
+                        </time>
                     </span>
                 <?php endif; ?>
             </div>
@@ -66,12 +77,76 @@
                 </a>
             </div>
         </article>
+
+        <?php if ($maisNoticias !== []): ?>
+            <section id="more-news-carousel" class="more-news-section" aria-labelledby="more-news-title">
+                <h2 id="more-news-title">Mais notícias</h2>
+                <div class="more-news-carousel">
+                    <button class="more-news-control" type="button" data-more-news-direction="-1" aria-label="Notícias anteriores">‹</button>
+                    <div id="more-news-track" class="more-news-track">
+                        <?php foreach ($maisNoticias as $item): ?>
+                            <?php
+                            $itemTitle = (string) $item['title'];
+                            $itemPublishedAt = (new \DateTimeImmutable((string) $item['created_at'], $utcTimezone))
+                                ->setTimezone($localTimezone);
+                            $itemSummary = preg_replace('/\s+/u', ' ', \App\Services\RichTextContent::plainText((string) $item['content'])) ?? '';
+                            ?>
+                            <a class="noticia-link" href="/noticias?action=view&amp;id=<?php echo (int) $item['id']; ?>">
+                                <article class="card-noticia">
+                                    <div class="img-placeholder">
+                                        <?php if (!empty($item['imagem'])): ?>
+                                            <img src="<?php echo htmlspecialchars((string) $item['imagem'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                 alt="<?php echo htmlspecialchars($itemTitle, ENT_QUOTES, 'UTF-8'); ?>"
+                                                 loading="lazy">
+                                        <?php else: ?>
+                                            <span>SEMED Informa</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="card-noticia-content">
+                                        <h3><?php echo htmlspecialchars($itemTitle, ENT_QUOTES, 'UTF-8'); ?></h3>
+                                        <p class="more-news-summary"><?php echo htmlspecialchars($itemSummary, ENT_QUOTES, 'UTF-8'); ?></p>
+                                        <time class="news-published-at" datetime="<?php echo htmlspecialchars($itemPublishedAt->format(DATE_ATOM), ENT_QUOTES, 'UTF-8'); ?>">
+                                            Publicada em <?php echo htmlspecialchars($itemPublishedAt->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8'); ?>
+                                        </time>
+                                    </div>
+                                </article>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                    <button class="more-news-control" type="button" data-more-news-direction="1" aria-label="Próximas notícias">›</button>
+                </div>
+            </section>
+        <?php endif; ?>
     </main>
 
     <div id="footer"></div>
     
     <script src="/assets/js/config.js"></script>
     <script src="/assets/js/include-components.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const track = document.getElementById('more-news-track');
+            if (!track) return;
+
+            const cards = Array.from(track.querySelectorAll('.noticia-link'));
+            const controls = document.querySelectorAll('[data-more-news-direction]');
+            if (cards.length < 2) {
+                controls.forEach(control => { control.hidden = true; });
+                return;
+            }
+
+            controls.forEach(control => {
+                control.addEventListener('click', () => {
+                    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+                    const distance = cards[0].getBoundingClientRect().width + gap;
+                    track.scrollBy({
+                        left: Number(control.dataset.moreNewsDirection) * distance,
+                        behavior: 'smooth',
+                    });
+                });
+            });
+        });
+    </script>
     <!-- <script>
     document.addEventListener('DOMContentLoaded', () => {
         const useLocalStorage = <?php echo USE_LOCALSTORAGE ? 'true' : 'false'; ?>;

@@ -33,21 +33,6 @@ nav ul {
 
 nav a { color: white; text-decoration: none; font-size: 0.9rem; }
 
-.portal-clock {
-    display: grid;
-    flex: 0 0 auto;
-    gap: 2px;
-    color: #fff;
-    font-size: 0.8rem;
-    text-align: right;
-}
-
-.portal-clock time {
-    font-size: 1rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: bold;
-}
-
 h1 {
     font-size: 2rem;
     margin: 20px;
@@ -182,6 +167,13 @@ h1 {
 }
 
 .card-noticia-content { padding: 15px; text-align: left; }
+
+.news-published-at {
+    display: block;
+    margin-top: 8px;
+    color: #666;
+    font-size: 0.85rem;
+}
 
 .news-carousel {
     position: relative;
@@ -1186,6 +1178,90 @@ footer {
     display: grid;
     flex: 1;
     gap: 10px;
+    min-width: 0;
+}
+
+.faq-accordion {
+    overflow: hidden;
+    border: 1px solid var(--portal-border);
+    border-radius: 10px;
+    background: var(--portal-surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.faq-question {
+    position: relative;
+    padding: 18px 56px 18px 20px;
+    color: var(--primary-color);
+    font-weight: bold;
+    line-height: 1.5;
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq-question::-webkit-details-marker {
+    display: none;
+}
+
+.faq-question::after {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    line-height: 1;
+    content: "+";
+    transform: translateY(-50%);
+}
+
+.faq-accordion[open] > .faq-question {
+    border-bottom: 1px solid var(--portal-border);
+}
+
+.faq-accordion[open] > .faq-question::after {
+    content: "−";
+}
+
+.faq-question:hover {
+    background: #F8FAFC;
+}
+
+.faq-question:focus-visible {
+    outline: 3px solid #FBBF24;
+    outline-offset: -3px;
+}
+
+.faq-accordion-content {
+    padding: 18px 20px;
+}
+
+.faq-admin-content {
+    display: grid;
+    gap: 16px;
+}
+
+.faq-admin-content label {
+    display: grid;
+    gap: 8px;
+    font-weight: bold;
+}
+
+.faq-admin-content input,
+.faq-admin-content textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid var(--portal-border);
+    border-radius: 6px;
+    padding: 8px;
+    font: inherit;
+}
+
+.faq-admin-content textarea {
+    resize: vertical;
+}
+
+.faq-admin-content .rich-text-field {
     min-width: 0;
 }
 

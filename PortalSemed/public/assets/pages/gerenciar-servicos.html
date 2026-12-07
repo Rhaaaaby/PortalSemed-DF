@@ -22,7 +22,7 @@
 
         <div id="services-admin-message" class="message" role="status" aria-live="polite"></div>
 
-        <section class="portal-admin-section">
+        <section id="services-admin-create-section" class="portal-admin-section">
             <div class="portal-admin-section-heading">
                 <div>
                     <h2>Adicionar serviço</h2>
@@ -50,7 +50,7 @@
             </form>
         </section>
 
-        <section class="portal-admin-section">
+        <section id="services-admin-list-section" class="portal-admin-section">
             <div class="portal-admin-section-heading">
                 <div>
                     <h2>Serviços cadastrados</h2>
@@ -58,6 +58,28 @@
                 </div>
             </div>
             <div id="services-admin-list" class="portal-admin-services"></div>
+        </section>
+
+        <section id="navigation-admin-section" class="portal-admin-section" hidden>
+            <div class="portal-admin-section-heading">
+                <div>
+                    <h2>Links do cabeçalho e rodapé</h2>
+                    <p>Adicione, edite ou remova links internos e endereços HTTPS.</p>
+                </div>
+            </div>
+            <div id="navigation-admin-list" class="portal-admin-services"></div>
+            <form id="navigation-admin-form" class="portal-user-form">
+                <label>Local
+                    <select name="location">
+                        <option value="header">Cabeçalho</option>
+                        <option value="footer">Rodapé</option>
+                    </select>
+                </label>
+                <label>Nome do link<input name="label" maxlength="80" required></label>
+                <label>Endereço<input name="href" maxlength="255" placeholder="/faq.html ou https://..." required></label>
+                <button class="portal-admin-button" type="submit">Adicionar link</button>
+            </form>
+            <button id="navigation-admin-save" class="portal-admin-button" type="button">Salvar links</button>
         </section>
     </main>
 

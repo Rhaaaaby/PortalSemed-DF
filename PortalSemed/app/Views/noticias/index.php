@@ -1,3 +1,7 @@
+<?php
+$utcTimezone = new \DateTimeZone('UTC');
+$localTimezone = new \DateTimeZone('America/Araguaina');
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -25,13 +29,21 @@
                     <tr>
                         <th>Título</th>
                         <th>Categoria</th>
-                        <th>Data de Criação</th>
+                        <th>Publicada em</th>
+                        <th>Editada em</th>
                         <th style="width: 180px;">Ações</th>
                     </tr>
                 </thead>
                 <tbody id="noticias-tbody">
                     <?php if ($noticias): ?>
                         <?php foreach ($noticias as $n): ?>
+                            <?php
+                            $createdAt = (new \DateTimeImmutable((string) $n['created_at'], $utcTimezone))
+                                ->setTimezone($localTimezone);
+                            $updatedAt = !empty($n['updated_at'])
+                                ? (new \DateTimeImmutable((string) $n['updated_at'], $utcTimezone))->setTimezone($localTimezone)
+                                : null;
+                            ?>
                             <tr>
                                 <td 
                                     style="
@@ -52,7 +64,12 @@
                                 </td>
 
                                 <td style="color: #6B7280;">
-                                    <?php echo date('d/m/Y H:i', strtotime($n['created_at'])); ?>
+                                    <?php echo htmlspecialchars($createdAt->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8'); ?>
+                                </td>
+                                <td style="color: #6B7280;">
+                                    <?php echo $updatedAt
+                                        ? htmlspecialchars($updatedAt->format('d/m/Y H:i'), ENT_QUOTES, 'UTF-8')
+                                        : '—'; ?>
                                 </td>
 
                                 <td>
@@ -82,7 +99,7 @@
                     <?php else: ?>
 
                         <tr>
-                            <td colspan="4" class="text-center">Nenhuma notícia publicada até o momento.</td>
+                            <td colspan="5" class="text-center">Nenhuma notícia publicada até o momento.</td>
                         </tr>
 
                     <?php endif; ?>

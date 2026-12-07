@@ -1,7 +1,6 @@
 const INSTITUTIONAL_API = `${window.location.origin}/api`;
 let institutionalCsrf = '';
 let faqItems = [];
-let navigationLinks = [];
 let institutionalPermissions = {};
 let institutionalIsAdmin = false;
 let aboutEditorInitialized = false;
@@ -28,17 +27,23 @@ function showInstitutionalMessage(message, type = 'success') {
 function renderFaqEditor() {
     const list = document.getElementById('faq-editor-list');
     list.querySelectorAll('textarea[data-rich-text]').forEach(window.destroyPortalRichTextEditor);
-    const richTextFields = [];
     list.replaceChildren(...faqItems.map((item, index) => {
-        const row = document.createElement('article');
-        row.className = 'portal-admin-service-row';
+        const disclosure = document.createElement('details');
+        disclosure.className = 'faq-accordion faq-admin-accordion';
+        const questionSummary = document.createElement('summary');
+        questionSummary.className = 'faq-question';
+        questionSummary.textContent = item.question || 'Pergunta sem título';
+
         const fields = document.createElement('div');
-        fields.className = 'institutional-editor-fields';
+        fields.className = 'faq-accordion-content faq-admin-content';
         const question = document.createElement('input');
         question.value = item.question;
         question.maxLength = 300;
         question.setAttribute('aria-label', 'Pergunta');
-        question.addEventListener('input', () => { item.question = question.value; });
+        question.addEventListener('input', () => {
+            item.question = question.value;
+            questionSummary.textContent = question.value || 'Pergunta sem título';
+        });
         const answer = document.createElement('textarea');
         answer.value = item.answer;
         answer.maxLength = 10000;
@@ -46,8 +51,26 @@ function renderFaqEditor() {
         answer.setAttribute('aria-label', 'Resposta');
         answer.dataset.richText = '';
         answer.addEventListener('input', () => { item.answer = answer.value; });
-        fields.append(question, answer);
-        richTextFields.push({ answer, item });
+        const initializeAnswerEditor = () => {
+            if (answer.dataset.editorInitialized) return;
+            window.createPortalRichTextEditor(answer, item.answer, value => {
+                item.answer = value;
+            });
+            answer.dataset.editorInitialized = 'true';
+        };
+        disclosure.addEventListener('toggle', () => {
+            if (disclosure.open) initializeAnswerEditor();
+        });
+
+        const questionLabel = document.createElement('label');
+        questionLabel.textContent = 'Pergunta';
+        questionLabel.appendChild(question);
+        const answerLabel = document.createElement('label');
+        answerLabel.className = 'rich-text-field';
+        answerLabel.textContent = 'Resposta';
+        answerLabel.appendChild(answer);
+        fields.append(questionLabel, answerLabel);
+
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'portal-admin-button portal-admin-button-danger';
@@ -57,14 +80,10 @@ function renderFaqEditor() {
             renderFaqEditor();
             await saveFaq('Pergunta removida do FAQ.');
         });
-        row.append(fields, remove);
-        return row;
+        fields.appendChild(remove);
+        disclosure.append(questionSummary, fields);
+        return disclosure;
     }));
-    richTextFields.forEach(({ answer, item }) => {
-        window.createPortalRichTextEditor(answer, item.answer, value => {
-            item.answer = value;
-        });
-    });
 }
 
 function renderAboutImages(images) {
@@ -93,42 +112,6 @@ function renderAboutImages(images) {
     }));
 }
 
-function renderNavigationLinks() {
-    const list = document.getElementById('navigation-links-list');
-    list.replaceChildren(...navigationLinks.map((item, index) => {
-        const row = document.createElement('article');
-        row.className = 'portal-admin-service-row';
-        const fields = document.createElement('div');
-        fields.className = 'institutional-editor-fields';
-        const location = document.createElement('select');
-        location.innerHTML = '<option value="header">Cabeçalho</option><option value="footer">Rodapé</option>';
-        location.value = item.location;
-        location.setAttribute('aria-label', 'Local do link');
-        location.addEventListener('change', () => { item.location = location.value; });
-        const label = document.createElement('input');
-        label.value = item.label;
-        label.maxLength = 80;
-        label.setAttribute('aria-label', 'Nome do link');
-        label.addEventListener('input', () => { item.label = label.value; });
-        const href = document.createElement('input');
-        href.value = item.href;
-        href.maxLength = 255;
-        href.setAttribute('aria-label', 'Endereço do link');
-        href.addEventListener('input', () => { item.href = href.value; });
-        fields.append(location, label, href);
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'portal-admin-button portal-admin-button-danger';
-        remove.textContent = 'Remover';
-        remove.addEventListener('click', () => {
-            navigationLinks.splice(index, 1);
-            renderNavigationLinks();
-        });
-        row.append(fields, remove);
-        return row;
-    }));
-}
-
 async function saveFaq(successMessage = 'FAQ salvo.') {
     const saveButton = document.getElementById('faq-save');
     saveButton.disabled = true;
@@ -153,11 +136,6 @@ async function loadInstitutionalContent() {
     const content = await institutionalRequest('admin/portal');
     institutionalPermissions = content.permissions;
     faqItems = content.faq.map(item => ({ question: item.question, answer: item.answer }));
-    navigationLinks = content.navigation.map(item => ({
-        location: item.location,
-        label: item.label,
-        href: item.href,
-    }));
     document.querySelectorAll('[data-permission]').forEach(section => {
         const permitted = institutionalIsAdmin || institutionalPermissions[section.dataset.permission];
         section.hidden = !permitted;
@@ -173,7 +151,6 @@ async function loadInstitutionalContent() {
     }
     renderFaqEditor();
     renderAboutImages(content.about.images);
-    renderNavigationLinks();
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -244,27 +221,4 @@ window.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    document.getElementById('navigation-add-form').addEventListener('submit', event => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        navigationLinks.push(Object.fromEntries(new FormData(form)));
-        form.reset();
-        renderNavigationLinks();
-    });
-    document.getElementById('navigation-save').addEventListener('click', async event => {
-        const saveButton = event.currentTarget;
-        saveButton.disabled = true;
-        try {
-            await institutionalRequest('admin/portal/navigation', {
-                method: 'PUT',
-                body: JSON.stringify({ links: navigationLinks }),
-            });
-            await loadInstitutionalContent();
-            showInstitutionalMessage('Links salvos.');
-        } catch (error) {
-            showInstitutionalMessage(error.message, 'error');
-        } finally {
-            saveButton.disabled = false;
-        }
-    });
 });

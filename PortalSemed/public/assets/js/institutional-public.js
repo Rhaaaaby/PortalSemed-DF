@@ -7,15 +7,16 @@ function renderFaq(items) {
     }
 
     container.replaceChildren(...items.map(item => {
-        const article = document.createElement('article');
-        article.className = 'portal-admin-section';
-        const question = document.createElement('h2');
+        const disclosure = document.createElement('details');
+        disclosure.className = 'faq-accordion';
+        const question = document.createElement('summary');
+        question.className = 'faq-question';
         question.textContent = item.question;
         const answer = document.createElement('div');
-        answer.className = 'sun-editor-editable institutional-text';
+        answer.className = 'faq-accordion-content sun-editor-editable institutional-text';
         answer.innerHTML = item.answer;
-        article.append(question, answer);
-        return article;
+        disclosure.append(question, answer);
+        return disclosure;
     }));
 }
 

@@ -33,7 +33,8 @@ const NoticiaModel = {
                     id: n.id,
                     titulo: n.title || n.titulo,
                     resumo: summary.slice(0, 100) + (summary.length > 100 ? '...' : ''),
-                    imagem: this.imageUrl(n.imagem)
+                    imagem: this.imageUrl(n.imagem),
+                    publicadoEm: n.created_at
                 };
             });
         }
@@ -53,7 +54,8 @@ const NoticiaModel = {
                     id: n.id,
                     titulo: n.title,
                     resumo: summary.slice(0, 100) + (summary.length > 100 ? '...' : ''),
-                    imagem: this.imageUrl(n.imagem)
+                    imagem: this.imageUrl(n.imagem),
+                    publicadoEm: n.created_at
                 };
             });
         } catch (error) {
