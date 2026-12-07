@@ -100,7 +100,7 @@
                         type="file" 
                         id="imagem" 
                         name="imagem" 
-                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        accept=".jpg,.jpeg,image/jpeg,image/png,image/webp,image/gif"
                         style="padding: 8px 0;">
                     
                     <small>JPG, PNG, WEBP ou GIF; até 5 MB.</small>

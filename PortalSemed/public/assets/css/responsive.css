@@ -431,6 +431,38 @@ header nav a:focus-visible,
     .footer-map-links {
         grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     }
+
+    .home-contact-section {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .home-contact-card {
+        padding: 20px 16px;
+    }
+
+    .home-contact-social-links {
+        gap: 8px;
+    }
+
+    .home-contact-social-links a {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .portal-social-links {
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+        grid-auto-flow: column;
+        grid-auto-columns: 42px;
+        gap: 8px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .portal-social-link {
+        width: 42px;
+        height: 42px;
+    }
 }
 
 @media (max-width: 400px) {
