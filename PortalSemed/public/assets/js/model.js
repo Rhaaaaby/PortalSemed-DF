@@ -1,4 +1,10 @@
 const NoticiaModel = {
+    summaryText: function(content) {
+        if (typeof content !== 'string') return '';
+        const parsed = new DOMParser().parseFromString(content, 'text/html');
+        return (parsed.body.textContent || '').trim();
+    },
+
     imageUrl: function(value) {
         if (typeof value !== 'string' || value === '') return null;
         if (/^https:\/\//i.test(value) ||
@@ -21,12 +27,15 @@ const NoticiaModel = {
                 localStorage.setItem('noticias', JSON.stringify(mockNoticias));
             }
             const noticias = JSON.parse(localStorage.getItem('noticias')) || [];
-            return noticias.map(n => ({
-                id: n.id,
-                titulo: n.title || n.titulo,
-                resumo: n.content ? (n.content.substring(0, 100) + (n.content.length > 100 ? '...' : '')) : '',
-                imagem: this.imageUrl(n.imagem)
-            }));
+            return noticias.map(n => {
+                const summary = this.summaryText(n.content);
+                return {
+                    id: n.id,
+                    titulo: n.title || n.titulo,
+                    resumo: summary.slice(0, 100) + (summary.length > 100 ? '...' : ''),
+                    imagem: this.imageUrl(n.imagem)
+                };
+            });
         }
 
         try {
@@ -38,12 +47,15 @@ const NoticiaModel = {
             if (!Array.isArray(data) || data.length === 0) {
                 throw new Error('Nenhuma notícia no banco');
             }
-            return data.map(n => ({
-                id: n.id,
-                titulo: n.title,
-                resumo: n.content ? (n.content.substring(0, 100) + (n.content.length > 100 ? '...' : '')) : '',
-                imagem: this.imageUrl(n.imagem)
-            }));
+            return data.map(n => {
+                const summary = this.summaryText(n.content);
+                return {
+                    id: n.id,
+                    titulo: n.title,
+                    resumo: summary.slice(0, 100) + (summary.length > 100 ? '...' : ''),
+                    imagem: this.imageUrl(n.imagem)
+                };
+            });
         } catch (error) {
             console.warn("Usando notícias mockadas (motivo: " + error.message + ")");
             return [

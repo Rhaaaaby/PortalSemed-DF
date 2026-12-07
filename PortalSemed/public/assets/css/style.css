@@ -1117,6 +1117,27 @@ footer {
     line-height: 1.7;
 }
 
+.sun-editor-editable.institutional-text,
+.news-content.sun-editor-editable {
+    white-space: normal;
+    line-height: 1.7;
+}
+
+.sun-editor {
+    width: 100% !important;
+}
+
+.sun-editor-editable table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.sun-editor-editable th,
+.sun-editor-editable td {
+    border: 1px solid var(--portal-border);
+    padding: 8px;
+}
+
 [hidden] {
     display: none !important;
 }

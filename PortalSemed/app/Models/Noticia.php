@@ -5,6 +5,7 @@ namespace App\Models;
 use PDO;
 use App\Database\Connection;
 use App\Services\ImageStorage;
+use App\Services\RichTextContent;
 
 class Noticia
 {
@@ -88,7 +89,7 @@ class Noticia
 
         return $stmt->execute([
             ':title' => trim($data['title']),
-            ':content' => trim($data['content']),
+            ':content' => RichTextContent::sanitize(trim($data['content'])),
             ':author_id' => $data['author_id'] ?? null,
             ':categoria' => $data['categoria'] ?? null,
             ':imagem' => $data['imagem'] ?? null
@@ -112,7 +113,7 @@ class Noticia
 
         return $stmt->execute([
             ':title' => trim($data['title']),
-            ':content' => trim($data['content']),
+            ':content' => RichTextContent::sanitize(trim($data['content'])),
             ':author_id' => $data['author_id'] ?? null,
             ':categoria' => $data['categoria'] ?? null,
             ':imagem' => $data['imagem'] ?? null,
@@ -135,6 +136,7 @@ class Noticia
 
     private function withPublicImageUrl(array $noticia): array
     {
+        $noticia['content'] = RichTextContent::sanitize((string) $noticia['content']);
         $noticia['imagem'] = ImageStorage::publicUrl(
             isset($noticia['imagem']) ? (string) $noticia['imagem'] : null
         );

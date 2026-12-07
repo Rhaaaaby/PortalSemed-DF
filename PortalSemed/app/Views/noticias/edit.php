@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/noticias.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.min.css">
 </head>
 <body>
     <div id="header"></div>
@@ -16,7 +18,7 @@
         <div class="login-card">
             <h2>Editar Notícia</h2>
             
-            <form method="POST" enctype="multipart/form-data">
+            <form id="noticia-edit-form" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="<?php
                     echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
                 ?>">
@@ -41,6 +43,7 @@
 
                     <textarea
                         id="conteudo" 
+                        data-rich-text
                         name="conteudo" 
                         placeholder="Digite o conteúdo da notícia..." 
                         rows="6"><?php echo htmlspecialchars($noticia['content'], ENT_QUOTES, 'UTF-8'); ?></textarea>
@@ -126,6 +129,15 @@
     <div id="footer"></div>
     <script src="/assets/js/config.js"></script>
     <script src="/assets/js/include-components.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/src/langs/pt_br.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/xml/xml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/javascript/javascript.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/css/css.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/htmlmixed/htmlmixed.js"></script>
+    <script src="/assets/js/rich-text-editor.js"></script>
+    <script src="/assets/js/noticia-edit.js"></script>
     <!--
     <script>
     document.addEventListener('DOMContentLoaded', () => {

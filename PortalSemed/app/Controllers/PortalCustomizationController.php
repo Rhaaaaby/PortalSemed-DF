@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Models\PortalCustomization;
 use App\Services\ImageStorage;
+use App\Services\RichTextContent;
 
 class PortalCustomizationController
 {
@@ -93,6 +94,10 @@ class PortalCustomizationController
                 $questionLength > 300 || $answerLength === false || $answerLength > 10000) {
                 json_response(['erro' => 'A pergunta deve ter até 300 caracteres e a resposta até 10.000.'], 400);
             }
+            $answer = RichTextContent::sanitize($answer);
+            if (RichTextContent::plainText($answer) === '') {
+                json_response(['erro' => 'A resposta precisa conter texto válido.'], 400);
+            }
             $validated[] = ['question' => $question, 'answer' => $answer];
         }
 
@@ -108,8 +113,16 @@ class PortalCustomizationController
         $body = $data['body'] ?? null;
         if (!is_string($title) || !is_string($body) || trim($title) === '' ||
             ($titleLength = preg_match_all('/./us', trim($title))) === false || $titleLength > 150 ||
-            ($bodyLength = preg_match_all('/./us', $body)) === false || $bodyLength > 20000) {
+            strlen($body) > 80000) {
             json_response(['erro' => 'Informe um título válido e um texto de até 20.000 caracteres.'], 400);
+        }
+        $bodyLength = preg_match_all('/./us', RichTextContent::plainText($body));
+        if ($bodyLength === false || $bodyLength > 20000) {
+            json_response(['erro' => 'Informe um título válido e um texto de até 20.000 caracteres.'], 400);
+        }
+        $body = RichTextContent::sanitize($body);
+        if ($body !== '' && RichTextContent::plainText($body) === '') {
+            json_response(['erro' => 'O texto precisa conter conteúdo válido.'], 400);
         }
         if (!$this->model->updateAbout(trim($title), trim($body))) {
             json_response(['erro' => 'Não foi possível salvar a página Sobre.'], 500);

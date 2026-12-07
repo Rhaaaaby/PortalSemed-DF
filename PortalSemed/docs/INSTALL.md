@@ -372,6 +372,8 @@ O painel fica em `personalizacao.html`. Administradores podem editar o tema, a l
 
 Em `conteudo-institucional.html`, usuários autorizados podem editar as perguntas e respostas do FAQ, o texto e as fotos da página Sobre e os links do cabeçalho e rodapé. As páginas públicas são `faq.html` e `sobre.html`. Imagens enviadas aceitam JPG, PNG, WEBP ou GIF e têm limite de 5 MB.
 
+Os campos de conteúdo longo das notícias, respostas do FAQ e texto Sobre usam SunEditor 3.4.3 e CodeMirror 5.65.20 carregados por CDN, sem etapa de build npm. Conteúdo HTML é sanitizado no servidor pelo HTMLPurifier antes de ser salvo ou exibido. Para instalar as dependências PHP em uma implantação, execute `composer install` com base no `composer.lock`.
+
 ## Contas e acesso administrativo
 
 O cadastro público está desativado. As únicas funções internas são `admin` e `funcionario`: administradores podem criar contas de ambos os tipos em `gerenciar-usuarios.html`; funcionários mantêm as permissões de conteúdo. O acesso usa sessão PHP em cookie `HttpOnly`, valida função e status no banco em cada requisição e encerra por inatividade após 30 minutos ou ao completar 8 horas. Alterações autenticadas exigem token CSRF.

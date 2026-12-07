@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <link rel="stylesheet" href="/assets/css/noticias.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.min.css">
 </head>
 <body>
     <div id="header"></div>
@@ -50,11 +52,11 @@
                     <textarea 
                         id="conteudo" 
                         class="conteudo"
+                        data-rich-text
                         name="conteudo" 
                         placeholder="Digite o conteúdo da notícia..." 
-                        rows="6" 
-                        required>
-                    </textarea>
+                        rows="6"
+                        required></textarea>
                 </div>
 
                 <div class="input-group">
@@ -112,6 +114,14 @@
     <div id="footer"></div>
     <script src="/assets/js/config.js"></script>
     <script src="/assets/js/include-components.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/src/langs/pt_br.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/xml/xml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/javascript/javascript.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/css/css.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/htmlmixed/htmlmixed.js"></script>
+    <script src="/assets/js/rich-text-editor.js"></script>
     <script src="/assets/js/noticia-create.js"></script>
 </body>
 </html>

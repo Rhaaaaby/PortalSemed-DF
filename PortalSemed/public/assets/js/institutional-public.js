@@ -11,9 +11,9 @@ function renderFaq(items) {
         article.className = 'portal-admin-section';
         const question = document.createElement('h2');
         question.textContent = item.question;
-        const answer = document.createElement('p');
-        answer.className = 'institutional-text';
-        answer.textContent = item.answer;
+        const answer = document.createElement('div');
+        answer.className = 'sun-editor-editable institutional-text';
+        answer.innerHTML = item.answer;
         article.append(question, answer);
         return article;
     }));
@@ -24,7 +24,10 @@ function renderAbout(about) {
     const body = document.getElementById('about-body');
     const images = document.getElementById('about-images');
     if (title) title.textContent = about.title;
-    if (body) body.textContent = about.body;
+    if (body) {
+        body.classList.add('sun-editor-editable');
+        body.innerHTML = about.body;
+    }
     if (images) {
         images.replaceChildren(...about.images.map(item => {
             const figure = document.createElement('figure');

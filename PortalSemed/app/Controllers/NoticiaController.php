@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Noticia;
 use App\Services\ImageStorage;
+use App\Services\RichTextContent;
 
 class NoticiaController
 {
@@ -29,7 +30,7 @@ class NoticiaController
             try {
                 $created = $this->model->create([
                     'title' => $_POST['titulo'] ?? '',
-                    'content' => $_POST['conteudo'] ?? '',
+                    'content' => $this->sanitizeContent($_POST['conteudo'] ?? null),
                     'author_id' => $author_id,
                     'categoria' => $_POST['categoria'] ?? null,
                     'imagem' => $this->saveUploadedImage()
@@ -102,7 +103,7 @@ class NoticiaController
             try {
                 $updated = $this->model->update($id, [
                     'title' => $_POST['titulo'] ?? '',
-                    'content' => $_POST['conteudo'] ?? '',
+                    'content' => $this->sanitizeContent($_POST['conteudo'] ?? null),
                     'author_id' => $author_id,
                     'categoria' => $_POST['categoria'] ?? null,
                     'imagem' => $this->saveUploadedImage() ?? $noticia['imagem']
@@ -146,6 +147,15 @@ class NoticiaController
         }
 
         return ImageStorage::storeUploadedImage($_FILES['imagem'], 'noticia');
+    }
+
+    private function sanitizeContent(mixed $content): string
+    {
+        if (!is_string($content) || RichTextContent::plainText($content) === '') {
+            throw new \InvalidArgumentException('Informe o conteúdo da notícia.');
+        }
+
+        return RichTextContent::sanitize($content);
     }
 
     // DELETAR NOTÍCIA

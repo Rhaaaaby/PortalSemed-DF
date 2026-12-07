@@ -4,6 +4,7 @@ let faqItems = [];
 let navigationLinks = [];
 let institutionalPermissions = {};
 let institutionalIsAdmin = false;
+let aboutEditorInitialized = false;
 
 async function institutionalRequest(path, options = {}) {
     const headers = new Headers(options.headers || {});
@@ -26,6 +27,8 @@ function showInstitutionalMessage(message, type = 'success') {
 
 function renderFaqEditor() {
     const list = document.getElementById('faq-editor-list');
+    list.querySelectorAll('textarea[data-rich-text]').forEach(window.destroyPortalRichTextEditor);
+    const richTextFields = [];
     list.replaceChildren(...faqItems.map((item, index) => {
         const row = document.createElement('article');
         row.className = 'portal-admin-service-row';
@@ -41,8 +44,10 @@ function renderFaqEditor() {
         answer.maxLength = 10000;
         answer.rows = 4;
         answer.setAttribute('aria-label', 'Resposta');
+        answer.dataset.richText = '';
         answer.addEventListener('input', () => { item.answer = answer.value; });
         fields.append(question, answer);
+        richTextFields.push({ answer, item });
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'portal-admin-button portal-admin-button-danger';
@@ -54,6 +59,11 @@ function renderFaqEditor() {
         row.append(fields, remove);
         return row;
     }));
+    richTextFields.forEach(({ answer, item }) => {
+        window.createPortalRichTextEditor(answer, item.answer, value => {
+            item.answer = value;
+        });
+    });
 }
 
 function renderAboutImages(images) {
@@ -133,8 +143,13 @@ async function loadInstitutionalContent() {
     });
 
     const aboutForm = document.getElementById('about-form');
-    aboutForm.elements.namedItem('title').value = content.about.title;
-    aboutForm.elements.namedItem('body').value = content.about.body;
+    if (!aboutEditorInitialized) {
+        aboutForm.elements.namedItem('title').value = content.about.title;
+        const aboutBody = aboutForm.elements.namedItem('body');
+        aboutBody.value = content.about.body;
+        window.createPortalRichTextEditor(aboutBody);
+        aboutEditorInitialized = true;
+    }
     renderFaqEditor();
     renderAboutImages(content.about.images);
     renderNavigationLinks();
@@ -159,17 +174,25 @@ window.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    window.createPortalRichTextEditor(
+        document.querySelector('#faq-add-form textarea[name="answer"]')
+    );
+
     document.getElementById('faq-add-form').addEventListener('submit', event => {
         event.preventDefault();
         const form = event.currentTarget;
+        const answerField = form.elements.namedItem('answer');
         const data = Object.fromEntries(new FormData(form));
         faqItems.push(data);
         form.reset();
+        window.resetPortalRichTextEditor(answerField);
         renderFaqEditor();
     });
     document.getElementById('faq-save').addEventListener('click', async event => {
-        event.currentTarget.disabled = true;
+        const saveButton = event.currentTarget;
+        saveButton.disabled = true;
         try {
+            window.syncPortalRichTextEditors();
             await institutionalRequest('admin/portal/faq', {
                 method: 'PUT',
                 body: JSON.stringify({ items: faqItems }),
@@ -179,7 +202,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         } catch (error) {
             showInstitutionalMessage(error.message, 'error');
         } finally {
-            event.currentTarget.disabled = false;
+            saveButton.disabled = false;
         }
     });
 
@@ -217,7 +240,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         renderNavigationLinks();
     });
     document.getElementById('navigation-save').addEventListener('click', async event => {
-        event.currentTarget.disabled = true;
+        const saveButton = event.currentTarget;
+        saveButton.disabled = true;
         try {
             await institutionalRequest('admin/portal/navigation', {
                 method: 'PUT',
@@ -228,7 +252,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         } catch (error) {
             showInstitutionalMessage(error.message, 'error');
         } finally {
-            event.currentTarget.disabled = false;
+            saveButton.disabled = false;
         }
     });
 });

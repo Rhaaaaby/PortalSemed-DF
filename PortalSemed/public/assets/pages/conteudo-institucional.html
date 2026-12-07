@@ -6,6 +6,8 @@
     <title>Conteúdo institucional - SEMED</title>
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.min.css">
 </head>
 <body>
     <div id="header"></div>
@@ -25,7 +27,7 @@
             <div id="faq-editor-list" class="portal-admin-services"></div>
             <form id="faq-add-form" class="portal-user-form">
                 <label>Pergunta<input name="question" maxlength="300" required></label>
-                <label>Resposta<textarea name="answer" maxlength="10000" rows="4" required></textarea></label>
+                <label>Resposta<textarea name="answer" data-rich-text maxlength="10000" rows="4" required></textarea></label>
                 <button class="portal-admin-button" type="submit">Adicionar pergunta</button>
             </form>
             <button id="faq-save" class="portal-admin-button" type="button">Salvar FAQ</button>
@@ -36,7 +38,7 @@
             </div>
             <form id="about-form" class="portal-user-form">
                 <label>Título<input name="title" maxlength="150" required></label>
-                <label>Texto<textarea name="body" maxlength="20000" rows="10"></textarea></label>
+                <label>Texto<textarea name="body" data-rich-text maxlength="20000" rows="10"></textarea></label>
                 <button class="portal-admin-button" type="submit">Salvar página Sobre</button>
             </form>
             <h3>Fotos</h3>
@@ -64,6 +66,14 @@
     </main>
     <div id="footer"></div>
     <script src="/assets/js/include-components.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/src/langs/pt_br.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/xml/xml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/javascript/javascript.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/css/css.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/htmlmixed/htmlmixed.js"></script>
+    <script src="/assets/js/rich-text-editor.js"></script>
     <script src="/assets/js/institutional-admin.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Database\Connection;
+use App\Services\RichTextContent;
 use PDO;
 
 class PortalCustomization
@@ -105,9 +106,15 @@ class PortalCustomization
 
     public function publicFaq(): array
     {
-        return $this->pdo->query(
+        $items = $this->pdo->query(
             'SELECT id, question, answer FROM site_faq ORDER BY sort_order, id'
         )->fetchAll();
+        foreach ($items as &$item) {
+            $item['answer'] = RichTextContent::sanitize((string) $item['answer']);
+        }
+        unset($item);
+
+        return $items;
     }
 
     public function replaceFaq(array $items): bool
@@ -122,7 +129,7 @@ class PortalCustomization
             foreach ($items as $index => $item) {
                 $stmt->execute([
                     ':question' => $item['question'],
-                    ':answer' => $item['answer'],
+                    ':answer' => RichTextContent::sanitize($item['answer']),
                     ':sort_order' => $index,
                 ]);
             }
@@ -139,7 +146,7 @@ class PortalCustomization
         $about = $this->pdo->query('SELECT title, body FROM site_about WHERE id = 1')->fetch();
         return [
             'title' => $about['title'] ?? 'Sobre a SEMED',
-            'body' => $about['body'] ?? '',
+            'body' => RichTextContent::sanitize((string) ($about['body'] ?? '')),
             'images' => $this->pdo->query(
                 'SELECT id, image_path, alt_text FROM site_about_images ORDER BY sort_order, id'
             )->fetchAll(),
@@ -154,7 +161,10 @@ class PortalCustomization
              ON CONFLICT (id) DO UPDATE SET
                  title = EXCLUDED.title, body = EXCLUDED.body, updated_at = CURRENT_TIMESTAMP'
         );
-        return $stmt->execute([':title' => $title, ':body' => $body]);
+        return $stmt->execute([
+            ':title' => $title,
+            ':body' => RichTextContent::sanitize($body),
+        ]);
     }
 
     public function addAboutImage(string $path, string $altText): bool

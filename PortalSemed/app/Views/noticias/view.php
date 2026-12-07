@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/noticias.css">
     <link rel="stylesheet" href="/assets/css/responsive.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suneditor@3.4.3/dist/suneditor-contents.min.css">
 </head>
 <body>
     <div id="header"></div>
@@ -52,10 +53,10 @@
 
             <?php endif; ?>
 
-            <div class="news-content">
+            <div class="news-content sun-editor-editable">
 
                 <?php 
-                    echo htmlspecialchars($noticia['content']); 
+                    echo \App\Services\RichTextContent::sanitize((string) $noticia['content']);
                 ?>
             </div>
 

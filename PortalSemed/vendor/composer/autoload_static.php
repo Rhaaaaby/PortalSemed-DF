@@ -14,6 +14,7 @@ class ComposerStaticInit075707911e5ed50549149c4a914a10ab
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
         'b067bc7112e384b61c701452d53a14a8' => __DIR__ . '/..' . '/mtdowling/jmespath.php/src/JmesPath.php',
         '8a9dc1de0ca7e01f3e08231539562f61' => __DIR__ . '/..' . '/aws/aws-sdk-php/src/functions.php',
+        '2cffec82183ee1cea088009cef9a6fc3' => __DIR__ . '/..' . '/ezyang/htmlpurifier/library/HTMLPurifier.composer.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -126,6 +127,16 @@ class ComposerStaticInit075707911e5ed50549149c4a914a10ab
         'App\\' =>
         array (
             0 => __DIR__ . '/../..' . '/app',
+        ),
+    );
+
+    public static $prefixesPsr0 = array (
+        'H' =>
+        array (
+            'HTMLPurifier' =>
+            array (
+                0 => __DIR__ . '/..' . '/ezyang/htmlpurifier/library',
+            ),
         ),
     );
 
@@ -822,6 +833,7 @@ class ComposerStaticInit075707911e5ed50549149c4a914a10ab
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInit075707911e5ed50549149c4a914a10ab::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInit075707911e5ed50549149c4a914a10ab::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit075707911e5ed50549149c4a914a10ab::$prefixesPsr0;
             $loader->classMap = ComposerStaticInit075707911e5ed50549149c4a914a10ab::$classMap;
 
         }, null, ClassLoader::class);

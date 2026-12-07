@@ -5,6 +5,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    const contentEditor = document.getElementById('conteudo');
+    if (contentEditor) {
+        window.createPortalRichTextEditor(contentEditor);
+    }
+
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
 
