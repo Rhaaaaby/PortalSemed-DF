@@ -1,3 +1,14 @@
+function createServiceTooltip(service) {
+    if (!service.description) return null;
+
+    const tooltip = document.createElement('span');
+    tooltip.className = 'portal-service-tooltip';
+    tooltip.id = `service-info-${service.slug}`;
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.textContent = service.description;
+    return tooltip;
+}
+
 function createPortalService(service, isServicePage = false) {
     const card = document.createElement('article');
     card.className = isServicePage ? 'servico-card' : 'portal-service-card';
@@ -15,11 +26,20 @@ function createPortalService(service, isServicePage = false) {
         link.className = 'btn-servico verde';
         link.href = service.href;
         link.textContent = 'Acessar';
+        const tooltip = createServiceTooltip(service);
+        const action = document.createElement('div');
+        action.className = 'portal-service-action';
+        if (tooltip) {
+            link.setAttribute('aria-describedby', tooltip.id);
+            action.append(link, tooltip);
+        } else {
+            action.appendChild(link);
+        }
         if (/^https:\/\//i.test(service.href)) {
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
         }
-        card.appendChild(link);
+        card.appendChild(action);
         return card;
     }
 
@@ -31,7 +51,10 @@ function createPortalService(service, isServicePage = false) {
         wrapper.rel = 'noopener noreferrer';
     }
     wrapper.setAttribute('aria-label', `Acessar ${service.title}`);
+    const tooltip = createServiceTooltip(service);
+    if (tooltip) wrapper.setAttribute('aria-describedby', tooltip.id);
     wrapper.appendChild(card);
+    if (tooltip) wrapper.appendChild(tooltip);
     return wrapper;
 }
 

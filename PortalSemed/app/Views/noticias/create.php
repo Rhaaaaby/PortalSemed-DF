@@ -45,7 +45,7 @@
                         required>
                 </div>
 
-                <div class="input-group">
+                <div class="input-group rich-text-field">
 
                     <label for="conteudo">Conteúdo:</label>
 

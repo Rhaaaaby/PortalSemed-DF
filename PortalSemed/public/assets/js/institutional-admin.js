@@ -52,9 +52,10 @@ function renderFaqEditor() {
         remove.type = 'button';
         remove.className = 'portal-admin-button portal-admin-button-danger';
         remove.textContent = 'Remover';
-        remove.addEventListener('click', () => {
+        remove.addEventListener('click', async () => {
             faqItems.splice(index, 1);
             renderFaqEditor();
+            await saveFaq('Pergunta removida do FAQ.');
         });
         row.append(fields, remove);
         return row;
@@ -128,6 +129,26 @@ function renderNavigationLinks() {
     }));
 }
 
+async function saveFaq(successMessage = 'FAQ salvo.') {
+    const saveButton = document.getElementById('faq-save');
+    saveButton.disabled = true;
+    try {
+        window.syncPortalRichTextEditors();
+        await institutionalRequest('admin/portal/faq', {
+            method: 'PUT',
+            body: JSON.stringify({ items: faqItems }),
+        });
+        await loadInstitutionalContent();
+        showInstitutionalMessage(successMessage);
+        return true;
+    } catch (error) {
+        showInstitutionalMessage(error.message, 'error');
+        return false;
+    } finally {
+        saveButton.disabled = false;
+    }
+}
+
 async function loadInstitutionalContent() {
     const content = await institutionalRequest('admin/portal');
     institutionalPermissions = content.permissions;
@@ -178,32 +199,23 @@ window.addEventListener('DOMContentLoaded', async () => {
         document.querySelector('#faq-add-form textarea[name="answer"]')
     );
 
-    document.getElementById('faq-add-form').addEventListener('submit', event => {
+    document.getElementById('faq-add-form').addEventListener('submit', async event => {
         event.preventDefault();
         const form = event.currentTarget;
+        const addButton = form.querySelector('button[type="submit"]');
+        window.syncPortalRichTextEditors(form);
         const answerField = form.elements.namedItem('answer');
         const data = Object.fromEntries(new FormData(form));
         faqItems.push(data);
         form.reset();
         window.resetPortalRichTextEditor(answerField);
         renderFaqEditor();
+        addButton.disabled = true;
+        await saveFaq('Pergunta adicionada e publicada no FAQ.');
+        addButton.disabled = false;
     });
-    document.getElementById('faq-save').addEventListener('click', async event => {
-        const saveButton = event.currentTarget;
-        saveButton.disabled = true;
-        try {
-            window.syncPortalRichTextEditors();
-            await institutionalRequest('admin/portal/faq', {
-                method: 'PUT',
-                body: JSON.stringify({ items: faqItems }),
-            });
-            await loadInstitutionalContent();
-            showInstitutionalMessage('FAQ salvo.');
-        } catch (error) {
-            showInstitutionalMessage(error.message, 'error');
-        } finally {
-            saveButton.disabled = false;
-        }
+    document.getElementById('faq-save').addEventListener('click', async () => {
+        await saveFaq();
     });
 
     document.getElementById('about-form').addEventListener('submit', async event => {

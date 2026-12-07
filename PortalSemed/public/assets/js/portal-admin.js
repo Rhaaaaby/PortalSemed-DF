@@ -168,22 +168,6 @@ async function loadPortalAdminContent() {
         const features = section.dataset.permissionAny.split(',');
         section.hidden = !portalAdminIsAdmin && !features.some(feature => content.permissions[feature]);
     });
-    const permissionForm = document.getElementById('feature-permissions-form');
-    if (permissionForm && portalAdminIsAdmin) {
-        permissionForm.replaceChildren(...Object.entries(content.permission_labels).map(([feature, label]) => {
-            const wrapper = document.createElement('label');
-            wrapper.className = 'portal-permission-item';
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.name = feature;
-            checkbox.checked = content.permissions[feature];
-            const text = document.createElement('span');
-            text.textContent = label;
-            wrapper.append(checkbox, text);
-            return wrapper;
-        }));
-    }
-
     document.getElementById('portal-admin-carousel').replaceChildren(
         ...content.carousel.map(makeAdminCarouselCard)
     );
@@ -213,27 +197,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     } catch (error) {
         showPortalAdminMessage(error.message, 'error');
     }
-
-    const savePermissions = document.getElementById('save-feature-permissions');
-    savePermissions.addEventListener('click', async () => {
-        const permissions = Object.fromEntries(
-            Array.from(document.querySelectorAll('#feature-permissions-form input[type="checkbox"]'))
-                .map(input => [input.name, input.checked])
-        );
-        savePermissions.disabled = true;
-        try {
-            await portalAdminRequest('admin/portal/permissions', {
-                method: 'PUT',
-                body: JSON.stringify({ permissions }),
-            });
-            await loadPortalAdminContent();
-            showPortalAdminMessage('Permissões dos funcionários atualizadas.');
-        } catch (error) {
-            showPortalAdminMessage(error.message, 'error');
-        } finally {
-            savePermissions.disabled = false;
-        }
-    });
 
     document.getElementById('theme-form').addEventListener('submit', async event => {
         event.preventDefault();

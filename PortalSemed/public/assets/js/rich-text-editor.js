@@ -16,7 +16,7 @@
             externalLibs: {
                 codeMirror: { src: window.CodeMirror },
             },
-            toolbar_sticky: 93,
+            toolbar_sticky: false,
             value: typeof value === 'string' ? value : textarea.value,
             buttonList: [
                 ['undo', 'redo'],
@@ -34,6 +34,54 @@
                 ['table', 'link'],
                 '|',
                 ['fullScreen', 'codeView'],
+                [
+                    '%992',
+                    [
+                        ['undo', 'redo'],
+                        '|',
+                        [':Format-default.more_paragraph', 'blockStyle', 'font', 'fontSize'],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        '|',
+                        ['fontColor', 'backgroundColor'],
+                        '|',
+                        ['removeFormat'],
+                        '|',
+                        ['outdent', 'indent', 'align', 'list'],
+                        '|',
+                        ['table', 'link'],
+                        '|',
+                        ['fullScreen', 'codeView'],
+                    ],
+                ],
+                [
+                    '%768',
+                    [
+                        ['undo', 'redo'],
+                        '|',
+                        [':Format-default.more_paragraph', 'blockStyle', 'font', 'fontSize', '|', 'removeFormat'],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        '|',
+                        ['fontColor', 'backgroundColor'],
+                        ['outdent', 'indent', 'align', 'list'],
+                        '|',
+                        ['table', 'link'],
+                        '|',
+                        ['fullScreen', 'codeView'],
+                    ],
+                ],
+                [
+                    '%576',
+                    [
+                        ['undo', 'redo'],
+                        '|',
+                        [':Format-default.more_paragraph', 'blockStyle', 'font', 'fontSize'],
+                        [':Text-default.more_text', 'bold', 'italic', 'underline', 'strike', '|', 'fontColor', 'backgroundColor', '|', 'removeFormat'],
+                        ['outdent', 'indent', 'align', 'list'],
+                        '|',
+                        ['table', 'link'],
+                        ['-right', 'fullScreen', 'codeView'],
+                    ],
+                ],
             ],
         });
 
